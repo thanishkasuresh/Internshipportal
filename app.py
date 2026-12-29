@@ -2609,17 +2609,16 @@ def is_admin_request():
 
 
 def require_admin():
-    """Session-based admin check for protected pages/APIs."""
+    """Validate admin access using an active database-backed session."""
     user = get_current_user()
-    if user and user.get("role") == "admin":
-        return user
-    if session.get("admin_id"):
-        return {
-            "id": session.get("admin_id"),
-            "role": "admin",
-            "email": session.get("staff_email", "admin@dbert.online")
-        }
-    return None
+
+    if not user:
+        return None
+
+    if user.get("role") != "admin":
+        return None
+
+    return user
 
 
 def calculate_intent_score(data):
